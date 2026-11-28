@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import type AnthropicClient from '@anthropic-ai/sdk';
 import type { Settings } from '../types';
 import { ASK_SYSTEM_PROMPT } from './askContext';
 
@@ -24,6 +24,10 @@ export async function askClaude(settings: Settings['askClaude'], question: strin
   const apiKey = settings.apiKey || process.env.EXPO_PUBLIC_ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error('Add an API key in Settings or set EXPO_PUBLIC_ANTHROPIC_API_KEY.');
   // The key lives only on this device; that is why the browser-style client flag is needed.
+  // Loaded lazily (CommonJS build): the SDK is only needed when this optional feature is used,
+  // and its ESM build has a circular import that Metro cannot evaluate at startup.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Anthropic = (require('@anthropic-ai/sdk') as { default: typeof AnthropicClient }).default;
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true });
   const msg = await client.beta.messages.create({
     model: ASK_MODEL,
