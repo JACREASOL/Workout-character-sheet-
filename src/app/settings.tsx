@@ -37,7 +37,9 @@ export default function SettingsScreen() {
           ))}
         </Row>
         <Txt muted size={14}>
-          Starts after each set (not after the last set of the workout). Rings with the screen off.
+          {Platform.OS === 'web'
+            ? 'Starts after each set (not after the last set of the workout). In the web app it keeps the screen on while resting and chimes at zero; it cannot ring once the screen is off.'
+            : 'Starts after each set (not after the last set of the workout). Rings with the screen off.'}
         </Txt>
       </Card>
 
@@ -77,6 +79,12 @@ export default function SettingsScreen() {
       </Card>
 
       <Card title="Backup">
+        {Platform.OS === 'web' ? (
+          <Txt size={14} style={{ color: t.danger }}>
+            Web app: your data lives only in this browser on this device. Clearing browser data or removing the app deletes it, so export a
+            backup now and then.
+          </Txt>
+        ) : null}
         <Button
           label="Export JSON backup"
           onPress={() => shareBackup(st.exportBackup()).catch((e: unknown) => toast(['Export failed', String(e)]))}

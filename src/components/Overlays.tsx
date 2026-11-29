@@ -42,11 +42,14 @@ export function RestTimerBar() {
   useEffect(() => {
     if (!timer) return;
     const h = setInterval(() => {
-      if (Date.now() >= timer.endAt) restDone();
+      const late = Date.now() - timer.endAt;
+      // Coming back long after the rest ended (e.g. the browser was asleep): just clear it.
+      if (late > 5000) skipRest();
+      else if (late >= 0) restDone();
       else tick((n) => n + 1);
     }, 250);
     return () => clearInterval(h);
-  }, [timer, restDone]);
+  }, [timer, restDone, skipRest]);
 
   if (!timer) return null;
   const left = Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));

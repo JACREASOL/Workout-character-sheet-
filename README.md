@@ -35,6 +35,25 @@ The `preview` profile in `eas.json` produces an installable `.apk`. When the bui
 
 The Android package id is `app.liftlog`. Change it in `app.json` before you publish.
 
+## Web app (Android and iPhone)
+
+The same code also runs as an installable web app (PWA), at **https://jacreasol.github.io/Workout-character-sheet-/**.
+
+- **Install:** on Android, open the link in Chrome and tap **Install app** or **Add to Home screen**. On iPhone, open it in Safari, tap **Share**, then **Add to Home Screen**.
+- **Offline:** after the first visit, the app works with no connection.
+- **Deploys:** every push to `main` or `ccr-0ecd4902-7c0543` runs `.github/workflows/pages.yml`. That workflow typechecks, tests, runs `expo export -p web`, and publishes to GitHub Pages.
+- **One-time setup:** in the repo, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+- **Local web build:** run `EXPO_BASE_URL=/Workout-character-sheet- npx expo export -p web`. The output goes to `dist/`. Leave `EXPO_BASE_URL` unset to build for a site's root.
+
+Differences from the Android app:
+
+| | Android app | Web app |
+| --- | --- | --- |
+| Rest timer | Rings and vibrates with the screen off | Keeps the screen on while resting and chimes at zero. It can't ring once the screen is off. |
+| PT daily reminder | Yes | No |
+| Vibration | Yes | Android only |
+| Data | Stays on the phone | Stays in that browser. Export backups now and then. |
+
 ## Tests and checks
 
 ```bash

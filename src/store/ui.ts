@@ -2,6 +2,7 @@
 import { Vibration } from 'react-native';
 import { create } from 'zustand';
 import { cancelAlarm, scheduleRestAlarm } from '../lib/notify';
+import { webRestEnded, webRestStarted } from '../lib/webAlarm';
 
 export interface Toast {
   id: number;
@@ -52,7 +53,10 @@ export const useUI = create<UIState>()((set, get) => {
       setTimeout(() => get().dismiss(id), highlight ? 4500 : 2500);
     },
     dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
-    startRest: (seconds) => reschedule(Date.now() + seconds * 1000, seconds),
+    startRest: (seconds) => {
+      webRestStarted();
+      reschedule(Date.now() + seconds * 1000, seconds);
+    },
     adjustRest: (delta) => {
       const t = get().timer;
       if (!t) return;
@@ -61,11 +65,13 @@ export const useUI = create<UIState>()((set, get) => {
     },
     skipRest: () => {
       void cancelAlarm(get().timer?.alarmId ?? null);
+      webRestEnded(false);
       set({ timer: null });
     },
     restDone: () => {
       // The scheduled notification provides the sound; vibrate here too in case it is muted.
       Vibration.vibrate([0, 500, 200, 500]);
+      webRestEnded(true);
       set({ timer: null });
     },
   };

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { Platform, Pressable, Switch, View } from 'react-native';
 import { Button, Card, Chip, Divider, Field, Row, Stepper, Title, Toggle, Txt } from '../components/ui';
 import { BODY_AREAS, PT_STARTERS } from '../data/content';
 import { shortDate } from '../logic/dates';
@@ -133,6 +133,13 @@ export function PT() {
         />
       </Card>
 
+      {Platform.OS === 'web' ? (
+        <Card title="Daily reminder">
+          <Txt muted size={14}>
+            Daily reminders need the Android app. In the web app, set a repeating alarm on your phone instead.
+          </Txt>
+        </Card>
+      ) : (
       <Card title="Daily reminder">
         <Row style={{ justifyContent: 'space-between' }}>
           <Txt>Remind me every day</Txt>
@@ -152,6 +159,7 @@ export function PT() {
           {String(reminder.hour).padStart(2, '0')}:{String(reminder.minute).padStart(2, '0')}
         </Txt>
       </Card>
+      )}
     </View>
   );
 }
